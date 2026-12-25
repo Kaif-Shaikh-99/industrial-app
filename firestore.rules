@@ -1,0 +1,45 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function validCustomerProfile(userId) {
+      return request.resource.data.keys().hasAll(['uid', 'name', 'email', 'role', 'accountStatus', 'registrationDate'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'accountStatus', 'registrationDate'])
+        && request.resource.data.uid == userId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'customer'
+        && request.resource.data.accountStatus == 'active'
+        && request.resource.data.registrationDate is string;
+    }
+
+    match /users/{userId} {
+
+      // Users can read only their own profile.
+      allow get: if isSignedIn()
+                 && request.auth.uid == userId;
+
+      // Public registration can create customer profiles only.
+      allow create: if isSignedIn()
+                    && request.auth.uid == userId
+                    && validCustomerProfile(userId);
+
+      // Users can update only their own name.
+      allow update: if isSignedIn()
+                    && request.auth.uid == userId
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 2;
+
+      // Prevent deletion and listing of user profiles.
+      allow delete, list: if false;
+    }
+  }
+}

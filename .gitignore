@@ -35,3 +35,7 @@ Thumbs.db
 
 # Local backup files
 *.backup
+
+# Local AI agent and skill files
+.agents/
+skills-lock.json
