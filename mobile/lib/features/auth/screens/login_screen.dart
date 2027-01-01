@@ -31,11 +31,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await ref.read(authServiceProvider).login(
-        email: _emailController.text,
-        password: _passwordController.text,
-      );
+      await ref
+          .read(authServiceProvider)
+          .login(
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
     } on FirebaseAuthException catch (e) {
+      debugPrint('Firebase Auth error code: ${e.code}');
+      debugPrint('Firebase Auth error message: ${e.message}');
+
       if (!mounted) return;
 
       String message;
@@ -61,10 +66,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           message = 'Login failed. Please try again.';
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
+      debugPrint('Unexpected login error: $e');
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -91,19 +98,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
-                  Icons.factory,
-                  size: 64,
-                  color: Color(0xFFFF9800),
-                ),
+                const Icon(Icons.factory, size: 64, color: Color(0xFFFF9800)),
                 const SizedBox(height: 24),
                 const Text(
                   'Welcome Back',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 32),
 
@@ -119,8 +119,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     if (value == null || value.trim().isEmpty) {
                       return 'Email is required';
                     }
-                    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$')
-                        .hasMatch(value.trim())) {
+                    if (!RegExp(
+                      r'^[^@]+@[^@]+\.[^@]+$',
+                    ).hasMatch(value.trim())) {
                       return 'Enter a valid email';
                     }
                     return null;
@@ -180,9 +181,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   onPressed: () {
                     Navigator.pushNamed(context, '/register');
                   },
-                  child: const Text(
-                    "Don't have an account? Register",
-                  ),
+                  child: const Text("Don't have an account? Register"),
                 ),
               ],
             ),
