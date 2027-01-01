@@ -39,3 +39,13 @@ Thumbs.db
 # Local AI agent and skill files
 .agents/
 skills-lock.json
+
+# Firebase Emulator and debug files
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+firestore-debug.*.log
+ui-debug.log
+.firebase/
+firebase-export-*/
+emulator-data/

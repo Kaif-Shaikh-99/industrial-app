@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'staff_onboarding_screen.dart';
 import '../../../models/user_model.dart';
 import '../providers/admin_provider.dart';
+import '../../../core/config/app_config.dart';
+import 'package:flutter/foundation.dart';
 
 class StaffDirectoryScreen extends ConsumerStatefulWidget {
   const StaffDirectoryScreen({super.key});
@@ -128,11 +130,40 @@ class _StaffDirectoryScreenState extends ConsumerState<StaffDirectoryScreen> {
     );
   }
 
+  Future<void> _openStaffOnboarding() async {
+if (!kDebugMode || !AppConfig.useFirebaseEmulators) {      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Staff onboarding is currently available in '
+            'local development mode only.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final success = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => const StaffOnboardingScreen()),
+    );
+
+    if (!mounted || success != true) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Warehouse staff onboarded successfully.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final usersAsync = ref.watch(allUsersProvider);
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openStaffOnboarding,
+        icon: const Icon(Icons.person_add),
+        label: const Text('Onboard Staff'),
+      ),
       appBar: AppBar(
         title: const Text('Staff Directory'),
         actions: [

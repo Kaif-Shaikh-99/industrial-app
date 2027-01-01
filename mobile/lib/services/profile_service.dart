@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-
+import 'package:cloud_functions/cloud_functions.dart';
 import '../models/user_model.dart';
 import '../models/trade_profile_model.dart';
 
@@ -119,5 +119,28 @@ class ProfileService {
     }
 
     await _firestore.collection('users').doc(uid).update(updates);
+  }
+
+  // Onboard an existing Firebase Authentication account as warehouse staff.
+  Future<void> onboardWarehouseStaff({
+    required String uid,
+    required String name,
+  }) async {
+    final trimmedUid = uid.trim();
+    final trimmedName = name.trim();
+
+    if (trimmedUid.isEmpty) {
+      throw ArgumentError('Authentication UID is required.');
+    }
+
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      throw ArgumentError('Name must contain 2 to 100 characters.');
+    }
+
+    final callable = FirebaseFunctions.instanceFor(
+      region: 'us-central1',
+    ).httpsCallable('onboardWarehouseStaff');
+
+    await callable.call({'uid': trimmedUid, 'name': trimmedName});
   }
 }
